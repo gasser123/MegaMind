@@ -10,7 +10,13 @@ const LoginPage = async (props: {
     <div className="min-h-screen bg-background">
       {/* Main Content */}
       <main className="flex items-center justify-center px-4 py-12">
-        <Suspense fallback={<Spinner />}>
+        <Suspense
+          fallback={
+            <div className="flex items-center justify-center min-h-[300px] w-full">
+              <Spinner variant="circle" className="w-20 h-20" />
+            </div>
+          }
+        >
           <LoginForm searchParams={searchParams} />
         </Suspense>
       </main>

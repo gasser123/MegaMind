@@ -1,3 +1,4 @@
+import "server-only";
 import NextAuth from "next-auth";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import { prisma } from "@/prisma";
@@ -5,6 +6,7 @@ import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
 import Facebook from "next-auth/providers/facebook";
 import { Provider } from "next-auth/providers";
+import bcrypt from "bcryptjs";
 
 const providers: Provider[] = [
   Credentials({
@@ -19,6 +21,38 @@ const providers: Provider[] = [
         label: "Password",
         placeholder: "*****",
       },
+    },
+    authorize: async (credentials) => {
+      let user = null;
+      if (
+        !credentials?.email ||
+        !credentials?.password ||
+        !(
+          typeof credentials.email === "string" &&
+          typeof credentials.password === "string"
+        )
+      ) {
+        throw new Error("Invalid credentials.");
+      }
+
+      const { email, password } = credentials;
+
+      user = await prisma.user.findUnique({
+        where: { email },
+      });
+
+      if (!user || !user.password) {
+        throw new Error("Invalid credentials.");
+      }
+
+      const isPasswordValid = bcrypt.compareSync(password, user.password);
+
+      if (!isPasswordValid) {
+        throw new Error("Invalid credentials.");
+      }
+
+      const userWithoutPassword = { ...user, password: undefined };
+      return userWithoutPassword;
     },
   }),
   Google,

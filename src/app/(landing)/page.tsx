@@ -6,7 +6,7 @@ export default function LandingPage() {
     <div>
       Landing Page
       <div>
-        <Link href="/login">
+        <Link href="/api/auth/signin">
           <Button>Login</Button>
         </Link>
         <Link href="/signup">

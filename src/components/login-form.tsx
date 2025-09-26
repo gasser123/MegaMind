@@ -6,7 +6,7 @@ import { providerMap } from "@/auth";
 import CredentialsForm from "./auth/CredentialsForm";
 import OAuthList from "./auth/OAuthList";
 
-export async function LoginForm(props: {
+export function LoginForm(props: {
   searchParams: { callbackUrl: string | undefined };
 }) {
   return (
@@ -36,17 +36,13 @@ export async function LoginForm(props: {
 
         {/* Email Login Form */}
 
-        <CredentialsForm />
+        <CredentialsForm searchParams={props.searchParams} />
 
         <p className="text-xs text-center text-muted-foreground text-pretty">
           By signing in, you agree to our{" "}
-          <a href="/terms" className="text-primary hover:underline">
-            Terms of Service
-          </a>{" "}
+          <span className="text-primary hover:underline">Terms of Service</span>{" "}
           and{" "}
-          <a href="/privacy" className="text-primary hover:underline">
-            Privacy Policy
-          </a>
+          <span className="text-primary hover:underline">Privacy Policy</span>
         </p>
       </CardContent>
     </Card>

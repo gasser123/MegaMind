@@ -2,7 +2,7 @@
 
 import type React from "react";
 
-import { useState } from "react";
+import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -14,10 +14,16 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import GoogleIcon from "./icons/GoogleIcon";
-import FacebookIcon from "./icons/FacebookIcon";
+import OAuthList from "./auth/OAuthList";
+import { signupAction } from "@/actions/auth/signup-actions";
+import { Spinner } from "./ui/spinner";
+import InputError from "./error/InputError";
 
-export function SignupForm() {
+export function SignupForm(props: {
+  searchParams: { callbackUrl: string | undefined };
+  providerMap: { id: string; name: string }[];
+}) {
+  const [state, formAction, pending] = useActionState(signupAction, undefined);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -33,25 +39,9 @@ export function SignupForm() {
     }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    // Handle form submission here
-    console.log("Form submitted:", formData);
-  };
-
-  const handleGoogleSignup = () => {
-    // Handle Google signup
-    console.log("Google signup clicked");
-  };
-
-  const handleFacebookSignup = () => {
-    // Handle Facebook signup
-    console.log("Facebook signup clicked");
-  };
-
   return (
     <Card className="w-full max-w-md shadow-lg border-primary/20">
-      <CardHeader className="space-y-1 text-center">
+      <CardHeader className="space-y-1 text-center p-4">
         <CardTitle className="text-2xl font-bold text-balance">
           Create your account
         </CardTitle>
@@ -61,28 +51,11 @@ export function SignupForm() {
       </CardHeader>
       <CardContent className="space-y-4">
         {/* Social Login Buttons */}
-        <div className="space-y-3">
-          <Button
-            type="button"
-            variant="outline"
-            className="w-full h-12 border-border bg-white hover:bg-blue-50 transition-colors shadow-sm rounded-lg flex items-center justify-center cursor-pointer"
-            onClick={handleGoogleSignup}
-          >
-            <GoogleIcon />
-            Continue with Google
-          </Button>
 
-          <Button
-            type="button"
-            variant="outline"
-            className="w-full h-12 border-border bg-white hover:bg-blue-50 transition-colors shadow-sm rounded-lg flex items-center justify-center cursor-pointer"
-            onClick={handleFacebookSignup}
-          >
-            <FacebookIcon />
-            Continue with Facebook
-          </Button>
-        </div>
-
+        <OAuthList
+          providerMap={props.providerMap}
+          searchParams={props.searchParams}
+        />
         <div className="relative">
           <div className="absolute inset-0 flex items-center">
             <Separator className="w-full" />
@@ -95,7 +68,7 @@ export function SignupForm() {
         </div>
 
         {/* Email Signup Form */}
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form className="space-y-4" action={formAction}>
           <div className="space-y-2">
             <Label htmlFor="name">Full Name</Label>
             <Input
@@ -109,7 +82,7 @@ export function SignupForm() {
               className="h-12"
             />
           </div>
-
+          {state?.errors?.name && <InputError message={state.errors.name} />}
           <div className="space-y-2">
             <Label htmlFor="email">Email</Label>
             <Input
@@ -123,7 +96,7 @@ export function SignupForm() {
               className="h-12"
             />
           </div>
-
+          {state?.errors?.email && <InputError message={state.errors.email} />}
           <div className="space-y-2">
             <Label htmlFor="password">Password</Label>
             <Input
@@ -137,7 +110,9 @@ export function SignupForm() {
               className="h-12"
             />
           </div>
-
+          {state?.errors?.password && (
+            <InputError message={state.errors.password} />
+          )}
           <div className="space-y-2">
             <Label htmlFor="confirmPassword">Confirm Password</Label>
             <Input
@@ -151,24 +126,24 @@ export function SignupForm() {
               className="h-12"
             />
           </div>
+          {state?.errors?.confirmPassword && (
+            <InputError message={state.errors.confirmPassword} />
+          )}
 
           <Button
             type="submit"
             className="w-full h-12 bg-sky-500 hover:bg-sky-500/90 text-primary-foreground font-medium shadow-md rounded-lg transition-colors cursor-pointer"
+            disabled={pending}
           >
-            Create Account
+            {pending ? <Spinner /> : "Create Account"}
           </Button>
         </form>
 
         <p className="text-xs text-center text-muted-foreground text-pretty">
           By creating an account, you agree to our{" "}
-          <a href="/terms" className="text-primary hover:underline">
-            Terms of Service
-          </a>{" "}
+          <span className="text-primary hover:underline">Terms of Service</span>{" "}
           and{" "}
-          <a href="/privacy" className="text-primary hover:underline">
-            Privacy Policy
-          </a>
+          <span className="text-primary hover:underline">Privacy Policy</span>
         </p>
       </CardContent>
     </Card>

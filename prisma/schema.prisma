@@ -55,6 +55,6 @@ model VerificationToken {
     identifier String
     token      String
     expires    DateTime
-
+    usedAt    DateTime?
     @@id([identifier, token])
 }

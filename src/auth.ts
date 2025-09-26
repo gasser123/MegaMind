@@ -4,9 +4,9 @@ import { PrismaAdapter } from "@auth/prisma-adapter";
 import { prisma } from "@/prisma";
 import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
-import Facebook from "next-auth/providers/facebook";
 import { Provider } from "next-auth/providers";
 import bcrypt from "bcryptjs";
+import authConfig from "./auth.config";
 
 const providers: Provider[] = [
   Credentials({
@@ -45,7 +45,7 @@ const providers: Provider[] = [
         throw new Error("Invalid credentials.");
       }
 
-      const isPasswordValid = bcrypt.compareSync(password, user.password);
+      const isPasswordValid = await bcrypt.compare(password, user.password);
 
       if (!isPasswordValid) {
         throw new Error("Invalid credentials.");
@@ -56,7 +56,6 @@ const providers: Provider[] = [
     },
   }),
   Google,
-  Facebook,
 ];
 
 export const providerMap = providers
@@ -71,9 +70,8 @@ export const providerMap = providers
   .filter((provider) => provider.id !== "credentials");
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
+  ...authConfig,
   adapter: PrismaAdapter(prisma),
   providers,
-  pages: {
-    signIn: "/login",
-  },
+  session: { strategy: "jwt" },
 });

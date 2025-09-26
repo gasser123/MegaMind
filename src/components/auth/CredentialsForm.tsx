@@ -8,9 +8,15 @@ import { Button } from "../ui/button";
 import { Spinner } from "../ui/spinner";
 import ErrorMessage from "../error/ErrorMessage";
 
-const CredentialsForm = () => {
+const CredentialsForm = (props: {
+  searchParams: { callbackUrl: string | undefined };
+}) => {
+  const actionWithArgs = credentialsLoginAction.bind(
+    null,
+    props.searchParams.callbackUrl
+  );
   const [state, formAction, pending] = useActionState(
-    credentialsLoginAction,
+    actionWithArgs,
     undefined
   );
   return (

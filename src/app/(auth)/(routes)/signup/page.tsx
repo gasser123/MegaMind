@@ -1,12 +1,18 @@
 import { SignupForm } from "@/components/signup-form";
+import { Metadata } from "next";
+import { providerMap } from "@/auth";
+export const metadata: Metadata = {
+  title: "Sign Up",
+  description: "Sign Up for a new account",
+};
 
-export default function SignupPage() {
+export default async function SignupPage(props: {
+  searchParams: Promise<{ callbackUrl: string | undefined }>;
+}) {
+  const searchParams = await props.searchParams;
   return (
-    <div className="min-h-screen bg-background">
-      {/* Main Content */}
-      <main className="flex items-center justify-center px-4 py-12">
-        <SignupForm />
-      </main>
-    </div>
+    <main className="flex flex-col justify-center px-4 py-12">
+      <SignupForm providerMap={providerMap} searchParams={searchParams} />
+    </main>
   );
 }

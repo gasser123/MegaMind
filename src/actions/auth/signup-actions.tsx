@@ -7,9 +7,9 @@ import {
 } from "@/lib/zod/signup-form-schema";
 import { prisma } from "@/prisma";
 import bcrypt from "bcryptjs";
-import { AuthError } from "next-auth";
 import z from "zod";
-
+import jwt from "jsonwebtoken";
+import { sendEmailVerificationLink } from "@/mail-service/email-verification";
 export async function signupAction(
   prevState: SignupFormState,
   formData: FormData
@@ -46,24 +46,34 @@ export async function signupAction(
     ? parseInt(process.env.BCRYPT_SALT_ROUNDS)
     : 10;
   const pwHash = await bcrypt.hash(password, SALT_ROUNDS);
-  try {
-    await prisma.user.create({
-      data: {
-        email,
-        name,
-        password: pwHash,
-      },
-    });
-    await signIn("credentials", {
+
+  await prisma.user.create({
+    data: {
       email,
-      password,
-      redirectTo: "/",
-    });
-  } catch (error) {
-    if (error instanceof AuthError) {
-      return { error: "Invalid email or password" };
-    }
-    console.error("Signup error:", error);
-    throw new Error("Error creating user. Please try again.");
+      name,
+      password: pwHash,
+    },
+  });
+  const AUTH_SECRET = process.env.AUTH_SECRET;
+  if (!AUTH_SECRET) {
+    throw new Error("Error sending verification email. Please try again.");
   }
+  const token = jwt.sign({ email }, AUTH_SECRET, { expiresIn: "24h" });
+
+  const expires = new Date(Date.now() + 24 * 60 * 60 * 1000);
+  await prisma.verificationToken.create({
+    data: {
+      token,
+      expires,
+      identifier: email,
+      type: "EMAIL_VERIFICATION",
+    },
+  });
+  const verificationLink = `${process.env.FRONTEND_URL}/verify-email/${token}`;
+  await sendEmailVerificationLink(email, verificationLink);
+  await signIn("credentials", {
+    email,
+    password,
+    redirectTo: "/",
+  });
 }

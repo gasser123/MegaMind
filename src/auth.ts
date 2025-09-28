@@ -74,4 +74,24 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   adapter: PrismaAdapter(prisma),
   providers,
   session: { strategy: "jwt" },
+  events: {
+    async createUser({ user }) {
+      const dbUser = await prisma.user.findUnique({
+        where: { email: user.email! },
+        include: { accounts: true },
+      });
+
+      if (
+        dbUser &&
+        dbUser.accounts.length > 0 &&
+        dbUser.accounts[0].provider !== "credentials" &&
+        !dbUser.emailVerified
+      ) {
+        await prisma.user.update({
+          where: { email: dbUser.email },
+          data: { emailVerified: new Date() },
+        });
+      }
+    },
+  },
 });

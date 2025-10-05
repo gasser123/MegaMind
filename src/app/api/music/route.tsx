@@ -40,7 +40,9 @@ export async function POST(req: NextRequest) {
       }
     );
 
-    return NextResponse.json("output" in output ? output.output : output);
+    return NextResponse.json(
+      "url" in output && typeof output.url === "function" ? output.url() : null
+    );
   } catch (error) {
     console.error("Error in POST /api/music:", error);
     return new NextResponse("Internal Server Error", { status: 500 });

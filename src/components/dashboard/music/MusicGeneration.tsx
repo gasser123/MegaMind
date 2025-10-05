@@ -31,7 +31,7 @@ const MusicGeneration = () => {
       setMusic(undefined);
 
       const response = await axios.post("/api/music", data);
-      setMusic(response.data.audio);
+      setMusic(response.data);
       form.reset();
     } catch (error) {
       // TODO: Open Pro Modal

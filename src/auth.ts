@@ -73,7 +73,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
   adapter: PrismaAdapter(prisma),
   providers,
-  session: { strategy: "jwt" },
+  session: { strategy: "jwt", maxAge: 1 * 24 * 60 * 60 },
   events: {
     async createUser({ user }) {
       const dbUser = await prisma.user.findUnique({

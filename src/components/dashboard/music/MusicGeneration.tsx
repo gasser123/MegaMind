@@ -12,12 +12,14 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import axios from "axios";
+import axios, { AxiosError } from "axios";
 import Empty from "../Empty";
 import { Spinner } from "@/components/ui/spinner";
+import { useProModal } from "@/hooks/use-pro-modal";
 
 const MusicGeneration = () => {
   const router = useRouter();
+  const proModal = useProModal();
   const form = useForm<conversationFormType>({
     resolver: zodResolver(conversationFormSchema),
     defaultValues: {
@@ -34,8 +36,9 @@ const MusicGeneration = () => {
       setMusic(response.data);
       form.reset();
     } catch (error) {
-      // TODO: Open Pro Modal
-      console.log(error);
+      if (error instanceof AxiosError && error.response?.status === 403) {
+        proModal.onOpen();
+      }
     } finally {
       router.refresh();
     }

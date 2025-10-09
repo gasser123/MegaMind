@@ -13,12 +13,13 @@ import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { EasyInputMessage } from "openai/resources/responses/responses.mjs";
-import axios from "axios";
+import axios, { AxiosError } from "axios";
 import Empty from "../Empty";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
 import UserAvatar from "../UserAvatar";
 import BotAvatar from "../BotAvatar";
+import { useProModal } from "@/hooks/use-pro-modal";
 const Conversation = (props: {
   name: string | null;
   id: string;
@@ -35,6 +36,7 @@ const Conversation = (props: {
       prompt: "",
     },
   });
+  const proModal = useProModal();
   const [messages, setMessages] = useState<EasyInputMessage[]>([]);
   const isLoading = form.formState.isSubmitting;
   const onSubmitHandler = async (data: conversationFormType) => {
@@ -54,8 +56,9 @@ const Conversation = (props: {
       ]);
       form.reset();
     } catch (error) {
-      // TODO: Open Pro Modal
-      console.log(error);
+      if (error instanceof AxiosError && error.response?.status === 403) {
+        proModal.onOpen();
+      }
     } finally {
       router.refresh();
     }

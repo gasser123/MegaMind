@@ -12,6 +12,7 @@ import {
 import { Montserrat } from "next/font/google";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import FreeCounter from "./dashboard/FreeCounter";
 
 const montserrat = Montserrat({ weight: "600", subsets: ["latin"] });
 const routes = [
@@ -58,7 +59,7 @@ const routes = [
     href: "/settings",
   },
 ];
-const SideBar = () => {
+const SideBar = ({ apiLimitCount }: { apiLimitCount: number }) => {
   const pathname = usePathname();
   return (
     <div className="space-y-4 py-4 flex flex-col h-full bg-[#111827] text-white">
@@ -96,6 +97,7 @@ const SideBar = () => {
           ))}
         </div>
       </div>
+      <FreeCounter apiLimitCount={apiLimitCount} />
     </div>
   );
 };

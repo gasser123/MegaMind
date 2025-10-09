@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { EasyInputMessage } from "openai/resources/responses/responses.mjs";
-import axios from "axios";
+import axios, { AxiosError } from "axios";
 import Empty from "../Empty";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
@@ -20,6 +20,7 @@ import UserAvatar from "../UserAvatar";
 import BotAvatar from "../BotAvatar";
 import { Code as CodeIcon } from "lucide-react";
 import ReactMarkdown from "react-markdown";
+import { useProModal } from "@/hooks/use-pro-modal";
 const Code = (props: {
   name: string | null;
   id: string;
@@ -30,6 +31,7 @@ const Code = (props: {
   updatedAt: Date;
 }) => {
   const router = useRouter();
+  const proModal = useProModal();
   const form = useForm<conversationFormType>({
     resolver: zodResolver(conversationFormSchema),
     defaultValues: {
@@ -55,8 +57,9 @@ const Code = (props: {
       ]);
       form.reset();
     } catch (error) {
-      // TODO: Open Pro Modal
-      console.log(error);
+      if (error instanceof AxiosError && error.response?.status === 403) {
+        proModal.onOpen();
+      }
     } finally {
       router.refresh();
     }

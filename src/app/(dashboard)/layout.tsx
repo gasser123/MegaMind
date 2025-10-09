@@ -1,11 +1,31 @@
+import { auth } from "@/auth";
 import NavBar from "@/components/NavBar";
 import SideBar from "@/components/SideBar";
+import { getApiLimitCount } from "@/lib/api-limit";
+import { prisma } from "@/prisma";
+import { redirect } from "next/navigation";
 
-const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
+const DashboardLayout = async ({ children }: { children: React.ReactNode }) => {
+  const session = await auth();
+  if (!session?.user || !session.user.email) {
+    redirect(`/api/auth/signin`);
+  }
+
+  const { user } = session;
+  const userData = await prisma.user.findUnique({
+    where: { email: user.email ?? undefined },
+    omit: {
+      password: true,
+    },
+  });
+  if (!userData) {
+    throw new Error("error getting user Info");
+  }
+  const apiLimitCount = await getApiLimitCount(userData.id);
   return (
     <div className="h-full relative">
-      <div className="hidden h-full md:flex md:w-72 md:flex-col md:fixed md:inset-y-0 z-[80] bg-gray-900">
-        <SideBar />
+      <div className="hidden h-full md:flex md:w-72 md:flex-col md:fixed md:inset-y-0 bg-gray-900">
+        <SideBar apiLimitCount={apiLimitCount} />
       </div>
       <main className="md:pl-72">
         <NavBar />

@@ -8,11 +8,31 @@ import {
 } from "./ui/dropdown-menu";
 import { logoutAction } from "@/actions/auth/logout-action";
 import MobileSideBar from "./MobileSideBar";
+import { auth } from "@/auth";
+import { redirect } from "next/navigation";
+import { prisma } from "@/prisma";
+import { getApiLimitCount } from "@/lib/api-limit";
 
-const NavBar = () => {
+const NavBar = async () => {
+  const session = await auth();
+  if (!session?.user || !session.user.email) {
+    redirect(`/api/auth/signin`);
+  }
+
+  const { user } = session;
+  const userData = await prisma.user.findUnique({
+    where: { email: user.email ?? undefined },
+    omit: {
+      password: true,
+    },
+  });
+  if (!userData) {
+    throw new Error("error getting user Info");
+  }
+  const apiLimitCount = await getApiLimitCount(userData.id);
   return (
     <div className="flex items-center p-4">
-      <MobileSideBar />
+      <MobileSideBar apiLimitCount={apiLimitCount} />
       <div className="w-full flex justify-end">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>

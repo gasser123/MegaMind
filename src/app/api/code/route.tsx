@@ -1,4 +1,6 @@
 import { auth } from "@/auth";
+import { checkApiLimit, increaseApiLimit } from "@/lib/api-limit";
+import { prisma } from "@/prisma";
 import { NextRequest, NextResponse } from "next/server";
 import OpenAI, { ClientOptions } from "openai";
 
@@ -13,7 +15,7 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const { messages } = body;
 
-    if (!session?.user) {
+    if (!session?.user || !session.user.email) {
       return new NextResponse("Unauthorized", { status: 401 });
     }
 
@@ -25,6 +27,19 @@ export async function POST(req: NextRequest) {
       return new NextResponse("Messages are required", { status: 400 });
     }
 
+    const user = await prisma.user.findUnique({
+      where: {
+        email: session.user.email,
+      },
+    });
+
+    if (!user) {
+      return new NextResponse("User not found", { status: 401 });
+    }
+    const freeTrial = await checkApiLimit(user.id);
+    if (!freeTrial) {
+      return new NextResponse("Free trial has expired", { status: 403 });
+    }
     const response = await client.responses.create({
       model: "gpt-3.5-turbo",
       instructions:
@@ -32,6 +47,7 @@ export async function POST(req: NextRequest) {
       input: messages,
     });
 
+    await increaseApiLimit(user.id);
     return NextResponse.json(response.output_text);
   } catch (error) {
     console.error("Error in POST /api/code:", error);

@@ -7,7 +7,7 @@ import { Form, FormControl, FormField, FormItem } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
-import axios from "axios";
+import axios, { AxiosError } from "axios";
 import Empty from "../Empty";
 import { Spinner } from "@/components/ui/spinner";
 
@@ -27,8 +27,10 @@ import {
 } from "@/components/ui/select";
 import { Card, CardFooter } from "@/components/ui/card";
 import Image from "next/image";
+import { useProModal } from "@/hooks/use-pro-modal";
 const ImageGeneration = () => {
   const [images, SetImages] = useState<string[]>([]);
+  const proModal = useProModal();
   const router = useRouter();
   const form = useForm<ImageFormType>({
     resolver: zodResolver(ImageFormSchema),
@@ -48,8 +50,9 @@ const ImageGeneration = () => {
       SetImages(urls);
       form.reset();
     } catch (error) {
-      // TODO: Open Pro Modal
-      console.log(error);
+      if (error instanceof AxiosError && error.response?.status === 403) {
+        proModal.onOpen();
+      }
     } finally {
       router.refresh();
     }

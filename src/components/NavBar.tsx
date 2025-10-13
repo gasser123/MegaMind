@@ -12,6 +12,7 @@ import { auth } from "@/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/prisma";
 import { getApiLimitCount } from "@/lib/api-limit";
+import { checkSubscription } from "@/lib/subscription/subscription";
 
 const NavBar = async () => {
   const session = await auth();
@@ -30,9 +31,10 @@ const NavBar = async () => {
     throw new Error("error getting user Info");
   }
   const apiLimitCount = await getApiLimitCount(userData.id);
+  const isPro = await checkSubscription(userData.id);
   return (
     <div className="flex items-center p-4">
-      <MobileSideBar apiLimitCount={apiLimitCount} />
+      <MobileSideBar apiLimitCount={apiLimitCount} isPro={isPro} />
       <div className="w-full flex justify-end">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>

@@ -1,5 +1,6 @@
 import { auth } from "@/auth";
 import { checkApiLimit, increaseApiLimit } from "@/lib/api-limit";
+import { checkSubscription } from "@/lib/subscription/subscription";
 import { prisma } from "@/prisma";
 import { NextRequest, NextResponse } from "next/server";
 import Replicate from "replicate";
@@ -32,7 +33,8 @@ export async function POST(req: NextRequest) {
       return new NextResponse("User not found", { status: 401 });
     }
     const freeTrial = await checkApiLimit(user.id);
-    if (!freeTrial) {
+    const isPro = await checkSubscription(user.id);
+    if (!freeTrial && !isPro) {
       return new NextResponse("Free trial has expired", { status: 403 });
     }
 
@@ -56,7 +58,9 @@ export async function POST(req: NextRequest) {
       }
     );
 
-    await increaseApiLimit(user.id);
+    if (!isPro) {
+      await increaseApiLimit(user.id);
+    }
     return NextResponse.json(
       "url" in output && typeof output.url === "function" ? output.url() : null
     );

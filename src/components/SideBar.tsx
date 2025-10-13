@@ -59,7 +59,13 @@ const routes = [
     href: "/settings",
   },
 ];
-const SideBar = ({ apiLimitCount }: { apiLimitCount: number }) => {
+const SideBar = ({
+  apiLimitCount,
+  isPro = false,
+}: {
+  apiLimitCount: number;
+  isPro: boolean;
+}) => {
   const pathname = usePathname();
   return (
     <div className="space-y-4 py-4 flex flex-col h-full bg-[#111827] text-white">
@@ -97,7 +103,7 @@ const SideBar = ({ apiLimitCount }: { apiLimitCount: number }) => {
           ))}
         </div>
       </div>
-      <FreeCounter apiLimitCount={apiLimitCount} />
+      <FreeCounter apiLimitCount={apiLimitCount} isPro={isPro} />
     </div>
   );
 };

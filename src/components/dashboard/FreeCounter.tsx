@@ -7,7 +7,13 @@ import { Button } from "../ui/button";
 import { Zap } from "lucide-react";
 import { useProModal } from "@/hooks/use-pro-modal";
 
-const FreeCounter = ({ apiLimitCount }: { apiLimitCount: number }) => {
+const FreeCounter = ({
+  apiLimitCount,
+  isPro = false,
+}: {
+  apiLimitCount: number;
+  isPro: boolean;
+}) => {
   const proModal = useProModal();
   const [mounted, setMounted] = useState(false);
   useEffect(() => {
@@ -15,6 +21,10 @@ const FreeCounter = ({ apiLimitCount }: { apiLimitCount: number }) => {
   }, []);
 
   if (!mounted) {
+    return null;
+  }
+
+  if (isPro) {
     return null;
   }
 

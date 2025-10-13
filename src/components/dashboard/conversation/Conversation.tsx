@@ -20,6 +20,7 @@ import { cn } from "@/lib/utils";
 import UserAvatar from "../UserAvatar";
 import BotAvatar from "../BotAvatar";
 import { useProModal } from "@/hooks/use-pro-modal";
+import toast from "react-hot-toast";
 const Conversation = (props: {
   name: string | null;
   id: string;
@@ -58,6 +59,8 @@ const Conversation = (props: {
     } catch (error) {
       if (error instanceof AxiosError && error.response?.status === 403) {
         proModal.onOpen();
+      } else {
+        toast.error("Something went wrong");
       }
     } finally {
       router.refresh();

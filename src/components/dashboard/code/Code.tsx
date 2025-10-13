@@ -21,6 +21,7 @@ import BotAvatar from "../BotAvatar";
 import { Code as CodeIcon } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { useProModal } from "@/hooks/use-pro-modal";
+import toast from "react-hot-toast";
 const Code = (props: {
   name: string | null;
   id: string;
@@ -59,6 +60,8 @@ const Code = (props: {
     } catch (error) {
       if (error instanceof AxiosError && error.response?.status === 403) {
         proModal.onOpen();
+      } else {
+        toast.error("Something went wrong");
       }
     } finally {
       router.refresh();

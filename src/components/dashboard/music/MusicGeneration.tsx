@@ -16,6 +16,7 @@ import axios, { AxiosError } from "axios";
 import Empty from "../Empty";
 import { Spinner } from "@/components/ui/spinner";
 import { useProModal } from "@/hooks/use-pro-modal";
+import toast from "react-hot-toast";
 
 const MusicGeneration = () => {
   const router = useRouter();
@@ -38,6 +39,8 @@ const MusicGeneration = () => {
     } catch (error) {
       if (error instanceof AxiosError && error.response?.status === 403) {
         proModal.onOpen();
+      } else {
+        toast.error("Something went wrong");
       }
     } finally {
       router.refresh();

@@ -1,27 +1,13 @@
-import { signOut } from "@/auth";
-import { Button } from "@/components/ui/button";
-import Link from "next/link";
+import LandingContent from "@/components/LandingContent";
+import LandingHero from "@/components/LandingHero";
+import LandingNavBar from "@/components/LandingNavBar";
 
 export default function LandingPage() {
   return (
-    <div>
-      Landing Page
-      <div>
-        <Link href="/api/auth/signin">
-          <Button>Login</Button>
-        </Link>
-        <Link href="/signup">
-          <Button>Register</Button>
-        </Link>
-        <form
-          action={async () => {
-            "use server";
-            await signOut();
-          }}
-        >
-          <Button type="submit">Sign Out</Button>
-        </form>
-      </div>
+    <div className="h-full ">
+      <LandingNavBar />
+      <LandingHero />
+      <LandingContent />
     </div>
   );
 }
